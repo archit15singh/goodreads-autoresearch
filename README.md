@@ -1,6 +1,10 @@
 # Goodreads spoiler detection
 
-Can a model flag a spoiler in a book it has never seen? This academic experiment compares sentence classifiers and context windows with whole books held out. The targets are ROC-AUC ≥0.95 and recall ≥90% at ≤5% false positives. These are goals, not measured results.
+**The best confirmed recipe caught 34.44% of marked spoilers at a 4.99% false positive rate.** On 1,545 held-out works it reached 0.7999 ROC-AUC (95% interval 0.7682–0.8251). It missed the goals of 0.95 ROC-AUC and 90% recall. This is an academic research result. It is unreliable as a reader protection tool.
+
+[Ranked search results](RESULTS.md) · [Ablations and cost](ABLATIONS.md) · [Three-seed confirmation](CONFIRMATION.md) · [Sealed test](TEST.md)
+
+The selected ModernBERT-base classifier reads one preceding sentence. During training, it drops that context on 25% of examples. Weighting positives eightfold narrowly led search, but masking alone won on confirmation. Combining them hurt performance. The 12-fit limit left quantization untested.
 
 See the [experiment plan](PLAN.md). The primary evaluation groups all editions of a work. The published 0.919 AUC used a random review split, so it is a separate reference.
 
@@ -75,3 +79,5 @@ After importing all development runs on the analysis machine, run `python3 summa
 The GPU package versions are in [requirements-gpu.txt](requirements-gpu.txt). Use the matching PyTorch CUDA 13.0 wheel index for torch. Keep the local analysis environment separate. The pretrained weights are answerdotai/ModernBERT-base at the revision in encoder.py.
 
 [Confirmation results and sealed test decision](CONFIRMATION.md) follow from running `python3 confirmation.py` after analyzing the nine-run confirmation export. The two shortlisted IDs in order are full-1-42-w8 and masked-1-42-w1. The confirmation command uses the ordered IDs printed by shortlist.py.
+
+The fictional review contains a plot twist in sentence three. The selected model missed it. The local preview labels the manual cover separately from model flags and shows every score.

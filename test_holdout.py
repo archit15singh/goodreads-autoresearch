@@ -47,3 +47,13 @@ class Lock(unittest.TestCase):
         self.assertIn('&lt;em&gt;',html)
         self.assertIn('</summary>hidden</details>',html)
         self.assertEqual(html.count('<summary>'),1)
+
+    def test_preview_distinguishes_manual_warning_from_prediction(self):
+        from demo import preview
+        lines = ["Opening", "Question", "Twist", "End"]
+        missed = preview("model", lines, [-1] * 4, 0)
+        self.assertIn("Reader warning", missed)
+        self.assertNotIn("Possible spoiler", missed)
+        caught = preview("model", lines, [-1, -1, 1, -1], 0)
+        self.assertNotIn("Reader warning", caught)
+        self.assertIn("Possible spoiler", caught)
