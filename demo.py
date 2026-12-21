@@ -2,14 +2,16 @@
 from html import escape
 
 
-def render(sentences,scores,cut):
+def render(sentences,scores,cut,manual_index=None):
     if len(sentences)!=len(scores):
         raise ValueError('score count mismatch')
     items=[]
-    for sentence,score in zip(sentences,scores):
+    for i,(sentence,score) in enumerate(zip(sentences,scores)):
         text=escape(sentence)
         if score>=cut:
             text='<details><summary>Possible spoiler · reveal</summary>'+text+'</details>'
+        elif i == manual_index:
+            text='<details><summary>Reader warning · reveal missed spoiler</summary>'+text+'</details>'
         else:
             text='<p>'+text+'</p>'
         items.append(text)
@@ -32,6 +34,7 @@ def demo(name):
 
 
 def preview(name,sentences,scores,cut):
+    """The third sentence of the fixed fictional review contains the twist."""
     head="""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spoiler preview · The Lighthouse Letters</title>
@@ -48,8 +51,12 @@ summary:focus-visible,button:focus-visible{outline:3px solid #ffd79e}
 button{cursor:pointer;display:block;margin:1em 0;background:#c5e8df;color:#142828;border:0;border-radius:.4em;padding:.7em 1em;font:inherit}
 </style><main><header>Reading notes / 01</header><h1>The Lighthouse Letters</h1>
 <small>Fictional review · scored on a Kaggle T4</small>"""
-    return (head+render(sentences,scores,cut)+
-            '<button onclick="document.querySelectorAll(\'article details\').forEach(d=>d.open=false)">Hide flagged sentences</button>'+
+    warning = ""
+    if scores[2] < cut:
+        warning = ("<p>The model missed the twist in sentence 3. The cover below is a manual "
+                   "warning for this example. Reveal it to compare with the model.</p>")
+    return (head+warning+render(sentences,scores,cut,manual_index=2)+
+            '<button onclick="document.querySelectorAll(\'article details\').forEach(d=>d.open=false)">Hide spoilers again</button>'+
             '<details><summary>Inspect model scores</summary><p>'+escape(name)+
             f' · cutoff {cut:.3f}</p><ol>'+''.join(f'<li>{x:.3f}</li>' for x in scores)+
             '</ol></details><footer>Scores are logits. Higher means more likely to be flagged. The model can miss spoilers. This is an offline preview with fixed predictions.</footer></main></html>')
