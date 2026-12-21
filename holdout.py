@@ -1,4 +1,5 @@
 """Run a locked list of models. Only numerical outputs leave the private worker."""
+import os
 import argparse
 import hashlib
 import json
@@ -56,6 +57,23 @@ def validate(part,names):
         raise ValueError('test requires two preselected seed 42 models')
 
 
+def worker(gpu,part,names):
+    os.environ['CUDA_VISIBLE_DEVICES']=str(gpu)
+    score_subset(ROOT/part,read(part),names)
+
+
+def score_subset(folder,rows,names):
+    for name in names:
+        out=folder/(name+'.npz')
+        if not out.exists():
+            values,meta=run(name,rows)
+            assert len(values)==len(rows) and np.isfinite(values).all()
+            tmp=out.with_suffix('.tmp.npz')
+            np.savez_compressed(tmp,scores=values,**meta)
+            tmp.replace(out)
+        print('Evaluated',name,flush=True)
+
+
 def evaluate(part,names,destination):
     validate(part,names)
     for name in names:
@@ -79,15 +97,17 @@ def evaluate(part,names,destination):
     rows=read(part)
     folder=ROOT/part
     folder.mkdir(exist_ok=True)
-    for name in names:
-        out=folder/(name+'.npz')
-        if not out.exists():
-            values,meta=run(name,rows)
-            assert len(values)==len(rows) and np.isfinite(values).all()
-            tmp=out.with_suffix('.tmp.npz')
-            np.savez_compressed(tmp,scores=values,**meta)
-            tmp.replace(out)
-        print('Evaluated',name,flush=True)
+    if os.getenv('PAIR_INFERENCE')=='1':
+        # Lock the complete ordered list before assigning any model to a GPU.
+        from concurrent.futures import ProcessPoolExecutor
+        import multiprocessing
+        del rows
+        with ProcessPoolExecutor(max_workers=2,mp_context=multiprocessing.get_context('spawn')) as pool:
+            jobs=[pool.submit(worker,gpu,part,names[gpu::2]) for gpu in (0,1)]
+            for job in jobs:
+                job.result()
+    else:
+        score_subset(folder,rows,names)
     with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as archive:
         archive.write(lock,'plan.json')
         for n in names:

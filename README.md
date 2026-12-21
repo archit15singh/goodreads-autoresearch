@@ -62,3 +62,5 @@ Run `python3 shortlist.py /kaggle/working/repeats.zip FIRST SECOND` with the two
 After locking the primary test, run `python3 review_split.py WINNER_ID .private/secondary.json` on the private worker. This applies the chosen recipe to a separate seed-42 random permutation of reviews, assigning 20% to test, reserving 10,000 for threshold selection and using the rest as the training pool. Use the same approximate sentence budgets as the primary track. The implementation samples whole reviews within each pool, then filters overlapping passages. This is a split-design comparison only.
 
 Run `python3 demo.py WINNER_ID preview.html` with the trained checkpoint and development cutoff on the CUDA worker. Open the resulting static file locally. It uses newly written fictional sentences. The offline page displays fixed model predictions and uncalibrated logits. It does not send text to a server.
+
+Set `PAIR_INFERENCE=1` on a two-T4 worker to distribute the already locked model list over two independent processes. Each model receives the full evaluation split. Leave it unset for sequential execution.
