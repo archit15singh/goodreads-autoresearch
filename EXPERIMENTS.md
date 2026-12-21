@@ -40,3 +40,9 @@ The remaining trials prioritize the observed context failure over switching mode
 Independent score verification on the local split found 0.8084 AUC for masked history and 0.8092 for weight 8. Both improve over the common parent (0.8004). Masking recovered 23 of 106 isolated marked sentences, weighting recovered 18 and the parent recovered 10. The difference between weighting and masking is smaller than the 0.002 promotion margin.
 
 Trial 12 completes the two-by-two comparison. Add weight 8 to masked-1-42-w1 and compare against both single-change parents. The hypothesis is that training without history on some examples and paying a larger penalty for missed positives have complementary benefits. Stop search after this trial regardless of outcome. The other GPU starts seed 17 for the fixed reference. Do not select configurations by replication scores. The original seed-42 reference and finalists retain their own search thresholds.
+
+## Search closed after 12 fits
+
+The combined model scored 0.7620 AUC, below both parents. Reject it. Freeze full-1-42-w8 and masked-1-42-w1 for exploratory confirmation alongside full-0-42-w1. Their initial AUC difference of 0.0008 is too small for a superiority claim. No recipe reached both quality targets. Select by mean confirmation AUC across seeds under the fallback rule in PLAN.md, using lower median latency within 0.002. Deploy only the seed-42 member at its original threshold.
+
+The 12-fit cap was reached before Qwen, Gemma or pruning trials. No conclusions about those models follow from this experiment. Extra seeds are replications and excluded from the search leaderboard.

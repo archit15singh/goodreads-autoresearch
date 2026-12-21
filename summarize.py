@@ -28,6 +28,8 @@ def main():
         np.testing.assert_allclose(rank_auc(truth,s),metrics['auc'])
         for key,value in metrics.items():
             np.testing.assert_allclose(value,info[key])
+        if info.get("seed",42)!=42:
+            continue
         scores.append((metrics['auc'],path.stem,metrics))
     for _,name,m in sorted(scores,reverse=True):
         lines.append('|'+name+'|'+ '|'.join(f'{m[k]:.4f}' for k in
