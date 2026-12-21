@@ -33,3 +33,10 @@ class Lock(unittest.TestCase):
 
     def test_masked_checkpoint_names(self):
         holdout.validate('test',['full-0-42-w1','masked-1-42-w1'])
+
+    def test_seed_schedule(self):
+        from shortlist import replications
+        jobs=replications(['masked-1-42-w1','full-1-42-w8'])
+        self.assertEqual(len(jobs),6)
+        self.assertEqual(jobs[-1][0],'full-1-73-w8')
+        self.assertEqual(len(replications(['full-0-42-w1','full-1-42-w1'])),4)
