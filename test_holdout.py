@@ -30,3 +30,6 @@ class Lock(unittest.TestCase):
                 self.assertEqual(mock.call_count,2)
                 with self.assertRaisesRegex(ValueError,'already locked'):
                     holdout.evaluate('test',names[::-1],root/'out.zip')
+
+    def test_masked_checkpoint_names(self):
+        holdout.validate('test',['full-0-42-w1','masked-1-42-w1'])

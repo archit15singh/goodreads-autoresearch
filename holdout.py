@@ -50,7 +50,7 @@ def run(name,rows):
 def validate(part,names):
     if part not in ('confirm','test') or len(names)!=len(set(names)) or not names:
         raise ValueError('invalid evaluation')
-    if not all(re.fullmatch(r'(?:full|lora|random|frozen)-[013]-(?:42|17|73)-w[0-9.]+',n) for n in names):
+    if not all(re.fullmatch(r'(?:full|lora|random|frozen|masked)-[013]-(?:42|17|73)-w[0-9.]+',n) for n in names):
         raise ValueError('unknown run ID')
     if part=='test' and (len(names)!=2 or not all('-42-' in n for n in names)):
         raise ValueError('test requires two preselected seed 42 models')
