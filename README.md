@@ -71,3 +71,7 @@ Run `python3 demo.py WINNER_ID preview.html` with the trained checkpoint and dev
 Set `PAIR_INFERENCE=1` on a two-T4 worker to distribute the already locked model list over two independent processes. Each model receives the full evaluation split. Leave it unset for sequential execution.
 
 After importing all development runs on the analysis machine, run `python3 summarize.py` then `python3 ablations.py` to reproduce the ranking and paired intervals. Run IDs give the tuning method, number of preceding sentences, seed and positive loss weight. The position and prior rows are diagnostics outside the 12 search fits.
+
+The GPU package versions are in [requirements-gpu.txt](requirements-gpu.txt). Use the matching PyTorch CUDA 13.0 wheel index for torch. Keep the local analysis environment separate. The pretrained weights are answerdotai/ModernBERT-base at the revision in encoder.py.
+
+[Confirmation results and sealed test decision](CONFIRMATION.md) follow from running `python3 confirmation.py` after analyzing the nine-run confirmation export. The two shortlisted IDs in order are full-1-42-w8 and masked-1-42-w1. The confirmation command uses the ordered IDs printed by shortlist.py.
