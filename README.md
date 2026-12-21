@@ -25,3 +25,5 @@ python3 baseline.py
 A seeded hash assigns each work to train, search, confirmation or test. Within each split, take reviews in hash order through the first complete review crossing the sentence budget. Remove empty strings, any exact normalized sentence seen in an earlier split, and any sentence sharing a contiguous ten-word sequence with an earlier split. Reset context after removal. This rule can discard common phrases and miss paraphrases. The audit reports retained counts, including rows by returning reviewers.
 
 Models see text only, except the separate position diagnostic. Evaluate average precision and ROC-AUC from continuous scores. Freeze the highest-recall cutoff at or below 5% search false positives. A null cutoff means no score qualifies. Keep confirmation and test scores sealed during search.
+
+[Search leaderboard and split fingerprints](RESULTS.md) · [Hypotheses and observations](EXPERIMENTS.md)
