@@ -15,3 +15,7 @@ Hypothesis 1. Updating the ModernBERT encoder will beat a frozen encoder by adap
 Hypothesis 2. One or three preceding sentences will improve recall for isolated plot details. Keep the target first and separate history with a separator. Compare against the full-tuning target-only parent. Batch 32, one pass, seed 42, 256 tokens, binary cross-entropy. Collect the first 100 updates for throughput estimates.
 
 The 95% paired bootstrap interval for adding a sentence to word TF-IDF is +0.0281 to +0.0416 ROC-AUC (1,000 draws over works, seed 42). Among 57,830 validation sentences with three available predecessors, this model scores 0.7098 AUC. History length and sentence position are related, so an improvement with context alone does not demonstrate plot understanding.
+
+## D · Is pretraining doing the work?
+
+Run two matched target-only comparisons against the full encoder. First replace the pretrained backbone with random weights while keeping the classifier initialization. Then freeze the pretrained backbone and add rank-8 updates with scale 2 to each combined QKV projection. Use the same optimizer settings as B. Predict that pretraining helps at one epoch and that LoRA reduces memory at some cost to AUC. These comparisons do not estimate the best possible learning rate for each training method.

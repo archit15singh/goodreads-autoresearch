@@ -55,3 +55,14 @@ class Protocol(unittest.TestCase):
             with patch('import_scores.read',return_value=[]),patch('import_scores.ROOT',folder):
                 with self.assertRaisesRegex(ValueError,'foreign validation manifest'):
                     ingest(folder/'stale.zip')
+
+    def test_adapter(self):
+        import torch
+        from adapter import LowRank
+        base=torch.nn.Linear(12,36)
+        x=torch.randn(2,5,12)
+        layer=LowRank(base)
+        torch.testing.assert_close(layer(x),base(x))
+        layer(x).square().mean().backward()
+        self.assertIsNone(base.weight.grad)
+        self.assertGreater(layer.up.weight.grad.norm().item(),0)
