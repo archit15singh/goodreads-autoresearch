@@ -42,3 +42,7 @@ python3 export_scores.py .private/scores.zip
 ```
 
 Keep this ZIP private. It contains per-sentence scores in manifest order for independent scoring. The encoder uses FP16 autocast and records skipped scaler updates. The printed time covers training, including dynamic padding, and excludes model loading, tokenization and evaluation. The checkpoint check uses a 64-example sample and permits small floating-point differences from batching.
+
+To verify a private export on a second machine with identical splits, use
+`python3 import_scores.py .private/scores.zip` followed by `python3 summarize.py`.
+The importer checks alignment, recomputes the cutoff and AUC, and refuses to replace different scores for the same run.

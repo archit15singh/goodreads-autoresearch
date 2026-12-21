@@ -40,3 +40,18 @@ class Protocol(unittest.TestCase):
         self.assertEqual(result['tie']['ci'],[.5,.5])
         self.assertEqual(result['perfect']['delta_ci'],[.5,.5])
         self.assertEqual(result['reverse']['ci'],[0.,0.])
+
+    def test_import_rejects_stale_split(self):
+        import tempfile
+        import zipfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from import_scores import ingest
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            (folder/'audit.json').write_text('{"search":{"sha256":"expected"}}')
+            with zipfile.ZipFile(folder/'stale.zip','w') as z:
+                z.writestr('split.sha256','wrong')
+            with patch('import_scores.read',return_value=[]),patch('import_scores.ROOT',folder):
+                with self.assertRaisesRegex(ValueError,'foreign validation manifest'):
+                    ingest(folder/'stale.zip')
