@@ -40,3 +40,10 @@ class Lock(unittest.TestCase):
         self.assertEqual(len(jobs),6)
         self.assertEqual(jobs[-1][0],'full-1-73-w8')
         self.assertEqual(len(replications(['full-0-42-w1','full-1-42-w1'])),4)
+
+    def test_reveal_threshold_and_escaping(self):
+        from demo import render
+        html=render(['<em>','hidden'],[-1,0],0)
+        self.assertIn('&lt;em&gt;',html)
+        self.assertIn('</summary>hidden</details>',html)
+        self.assertEqual(html.count('<summary>'),1)

@@ -56,3 +56,9 @@ Use `python3 holdout.py confirm /kaggle/working/confirm.zip MODEL_IDS...` on the
 ## Replication
 
 Run `python3 shortlist.py /kaggle/working/repeats.zip FIRST SECOND` with the two locked seed-42 search IDs. It also repeats the target-only reference if needed. The script trains seeds 17 and 73 on separate GPUs, reuses completed checkpoints and never accesses confirmation or test labels. Each seed fixes its own cutoff on the search split. Run the private importer on the export before scoring the holdouts.
+
+## Secondary study and demo
+
+After locking the primary test, run `python3 review_split.py WINNER_ID .private/secondary.json` on the private worker. This applies the chosen recipe to a separate seed-42 random permutation of reviews, assigning 20% to test, reserving 10,000 for threshold selection and using the rest as the training pool. Use the same approximate sentence budgets as the primary track. The implementation samples whole reviews within each pool, then filters overlapping passages. This is a split-design comparison only.
+
+Run `python3 demo.py WINNER_ID preview.html` with the trained checkpoint and development cutoff on the CUDA worker. Open the resulting static file locally. It uses newly written fictional sentences. The offline page displays fixed model predictions and uncalibrated logits. It does not send text to a server.
