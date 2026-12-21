@@ -27,3 +27,18 @@ A seeded hash assigns each work to train, search, confirmation or test. Within e
 Models see text only, except the separate position diagnostic. Evaluate average precision and ROC-AUC from continuous scores. Freeze the highest-recall cutoff at or below 5% search false positives. A null cutoff means no score qualifies. Keep confirmation and test scores sealed during search.
 
 [Search leaderboard and split fingerprints](RESULTS.md) · [Hypotheses and observations](EXPERIMENTS.md)
+
+## Encoder experiments
+
+Use a private CUDA environment with PyTorch, Transformers and the baseline dependencies. Run the preparation in temporary storage. Verify the four hashes printed by preparation against RESULTS.md. Each command uses one GPU.
+
+```sh
+python3 encoder.py --frozen
+python3 encoder.py
+python3 encoder.py --depth 1
+python3 encoder.py --depth 3
+python3 summarize.py
+python3 export_scores.py .private/scores.zip
+```
+
+Keep this ZIP private. It contains per-sentence scores in manifest order for independent scoring. The encoder uses FP16 autocast and records skipped scaler updates. The printed time covers training, including dynamic padding, and excludes model loading, tokenization and evaluation. The checkpoint check uses a 64-example sample and permits small floating-point differences from batching.
