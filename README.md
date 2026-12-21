@@ -16,7 +16,7 @@ Obtain the [Goodreads files](https://mcauleylab.ucsd.edu/public_datasets/gdrive/
 Use a private directory and a Python 3.13 virtual environment. The metadata download is streamed. The review archive stays in the ignored private directory. All commands below run from the repository root.
 
 ```sh
-python3 -m pip install numpy scipy scikit-learn joblib threadpoolctl
+python3 -m pip install -r requirements-analysis.txt
 python3 -m unittest
 bash prepare.sh
 python3 baseline.py
@@ -26,7 +26,7 @@ A seeded hash assigns each work to train, search, confirmation or test. Within e
 
 Models see text only, except the separate position diagnostic. Evaluate average precision and ROC-AUC from continuous scores. Freeze the highest-recall cutoff at or below 5% search false positives. A null cutoff means no score qualifies. Keep confirmation and test scores sealed during search.
 
-[Search leaderboard and split fingerprints](RESULTS.md) · [Hypotheses and observations](EXPERIMENTS.md)
+[Search leaderboard and split fingerprints](RESULTS.md) · [Paired differences and cost](ABLATIONS.md) · [Hypotheses and observations](EXPERIMENTS.md)
 
 ## Encoder experiments
 
@@ -37,6 +37,11 @@ python3 encoder.py --frozen
 python3 encoder.py
 python3 encoder.py --depth 1
 python3 encoder.py --depth 3
+python3 encoder.py --mode random
+python3 encoder.py --mode lora
+python3 encoder.py --depth 1 --mode masked
+python3 encoder.py --depth 1 --weight 8
+python3 encoder.py --depth 1 --mode masked --weight 8
 python3 summarize.py
 python3 export_scores.py .private/scores.zip
 ```
@@ -64,3 +69,5 @@ After locking the primary test, run `python3 review_split.py WINNER_ID .private/
 Run `python3 demo.py WINNER_ID preview.html` with the trained checkpoint and development cutoff on the CUDA worker. Open the resulting static file locally. It uses newly written fictional sentences. The offline page displays fixed model predictions and uncalibrated logits. It does not send text to a server.
 
 Set `PAIR_INFERENCE=1` on a two-T4 worker to distribute the already locked model list over two independent processes. Each model receives the full evaluation split. Leave it unset for sequential execution.
+
+After importing all development runs on the analysis machine, run `python3 summarize.py` then `python3 ablations.py` to reproduce the ranking and paired intervals. Run IDs give the tuning method, number of preceding sentences, seed and positive loss weight. The position and prior rows are diagnostics outside the 12 search fits.
