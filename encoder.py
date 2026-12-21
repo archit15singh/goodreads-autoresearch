@@ -53,6 +53,11 @@ def predict(model,tokens,pad):
     return out
 
 
+def mask_history(rows,seed):
+    rng=np.random.default_rng(seed+1000)
+    return [dict(r,prev=[]) if rng.random()<.25 else r for r in rows]
+
+
 def train(depth,frozen,seed,weight=1.,mode="full"):
     if frozen:
         mode='frozen'
@@ -73,6 +78,8 @@ def train(depth,frozen,seed,weight=1.,mode="full"):
                            {'params':model.encoder.parameters(),'lr':2e-5}])
     scaler=torch.amp.GradScaler('cuda',init_scale=1024)
     train_rows=read('train')
+    if mode=='masked':
+        train_rows=mask_history(train_rows,seed)
     labels=torch.tensor([r['y'] for r in train_rows],device='cuda',dtype=torch.float32)
     loss_fn=nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight,device='cuda'))
     tokens=encode(train_rows,tok,depth)
@@ -121,5 +128,5 @@ if __name__=='__main__':
     parser.add_argument('--weight',type=float,default=1.)
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--frozen',action='store_true')
-    group.add_argument('--mode',choices=['full','random','lora'],default='full')
+    group.add_argument('--mode',choices=['full','random','lora','masked'],default='full')
     train(**vars(parser.parse_args()))

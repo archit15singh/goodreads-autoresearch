@@ -19,3 +19,14 @@ The 95% paired bootstrap interval for adding a sentence to word TF-IDF is +0.028
 ## D · Is pretraining doing the work?
 
 Run two matched target-only comparisons against the full encoder. First replace the pretrained backbone with random weights while keeping the classifier initialization. Then freeze the pretrained backbone and add rank-8 updates with scale 2 to each combined QKV projection. Use the same optimizer settings as B. Predict that pretraining helps at one epoch and that LoRA reduces memory at some cost to AUC. These comparisons do not estimate the best possible learning rate for each training method.
+
+## Encoder results and next hypotheses
+
+Kaggle ran PyTorch 2.11.0+cu130 and Transformers 5.20.2 on two T4s, one model per GPU. The frozen/full pair was submitted twice in the editor. Both executions count toward elapsed compute. The retained scores count once, with no replication claim. The retained full-1 fit used 440.88 seconds and 5.692 GiB peak allocated. The private score importer reproduced the four AUCs and cutoffs on the local split.
+
+The best encoder so far uses one preceding sentence. Its AUC gain over the sentence-only encoder was 0.0147, paired 95% bootstrap interval [+0.0017, +0.0251]. Three preceding sentences decreased AUC by 0.0146, interval [−0.0305, +0.0005]. These are exploratory comparisons on search data. Thresholds are chosen separately at ≤5% FPR.
+
+For 106 marked sentences without available history, recall fell from 31.1% to 9.4% with the one-sentence model. For the other 2,514 marked sentences it rose from 30.5% to 33.2%. The fraction of spoiler-containing reviews with at least one miss rose from 77.8% to 81.5%.
+
+- Trial 10, parent full-1-42-w1. Mask the preceding context on a fixed random 25% of training examples only. Test whether recall recovers for isolated sentences while preserving overall AUC.
+- Trial 11, same parent. Increase the positive loss weight from 1 to 8, leaving all context intact. Test whether the rare class receives a better ranking. Refit the cutoff on search for each model.
