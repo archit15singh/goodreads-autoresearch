@@ -9,6 +9,7 @@ import transformers
 from torch import nn
 from transformers import AutoModel, AutoTokenizer
 
+from adapter import adapt
 from evaluate import ROOT, read, save_search
 
 MODEL='answerdotai/ModernBERT-base'
@@ -52,12 +53,22 @@ def predict(model,tokens,pad):
     return out
 
 
-def train(depth,frozen,seed,weight=1.):
-    name=f"{'frozen' if frozen else 'full'}-{depth}-{seed}-w{weight:g}"
+def train(depth,frozen,seed,weight=1.,mode="full"):
+    if frozen:
+        mode='frozen'
+    name=f"{mode}-{depth}-{seed}-w{weight:g}"
     torch.manual_seed(seed)
     print('START',name,torch.cuda.get_device_name(),torch.__version__,transformers.__version__,flush=True)
     tok=AutoTokenizer.from_pretrained(MODEL,revision=REV)
-    model=Classifier(frozen).cuda()
+    model=Classifier(frozen)
+    if mode=='random':
+        # Replace only the backbone, preserving the exact classifier initialization.
+        with torch.random.fork_rng(devices=[]):
+            model.encoder=AutoModel.from_config(model.encoder.config,attn_implementation='sdpa')
+    if mode=='lora':
+        with torch.random.fork_rng(devices=[]):
+            adapt(model.encoder)
+    model.cuda()
     opt=torch.optim.AdamW([{'params':model.head.parameters(),'lr':1e-3},
                            {'params':model.encoder.parameters(),'lr':2e-5}])
     scaler=torch.amp.GradScaler('cuda',init_scale=1024)
@@ -108,5 +119,7 @@ if __name__=='__main__':
     parser.add_argument('--depth',type=int,choices=[0,1,3],default=0)
     parser.add_argument('--seed',type=int,default=42)
     parser.add_argument('--weight',type=float,default=1.)
-    parser.add_argument('--frozen',action='store_true')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--frozen',action='store_true')
+    group.add_argument('--mode',choices=['full','random','lora'],default='full')
     train(**vars(parser.parse_args()))
