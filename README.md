@@ -10,3 +10,18 @@ Obtain the [Goodreads files](https://mcauleylab.ucsd.edu/public_datasets/gdrive/
 
 - Mengting Wan and Julian McAuley, *Item Recommendation on Monotonic Behavior Chains*, RecSys 2018.
 - Mengting Wan, Rishabh Misra, Ndapa Nakashole and Julian McAuley, [Fine-Grained Spoiler Detection from Large-Scale Review Corpora](https://aclanthology.org/P19-1248/), ACL 2019.
+
+## Reproduce the audit and baselines
+
+Use a private directory and a Python 3.13 virtual environment. The metadata download is streamed. The review archive stays in the ignored private directory. All commands below run from the repository root.
+
+```sh
+python3 -m pip install numpy scipy scikit-learn joblib threadpoolctl
+python3 -m unittest
+bash prepare.sh
+python3 baseline.py
+```
+
+A seeded hash assigns each work to train, search, confirmation or test. Within each split, take reviews in hash order through the first complete review crossing the sentence budget. Remove empty strings, any exact normalized sentence seen in an earlier split, and any sentence sharing a contiguous ten-word sequence with an earlier split. Reset context after removal. This rule can discard common phrases and miss paraphrases. The audit reports retained counts, including rows by returning reviewers.
+
+Models see text only, except the separate position diagnostic. Evaluate average precision and ROC-AUC from continuous scores. Freeze the highest-recall cutoff at or below 5% search false positives. A null cutoff means no score qualifies. Keep confirmation and test scores sealed during search.

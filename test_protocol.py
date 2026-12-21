@@ -1,0 +1,32 @@
+import unittest
+import numpy as np
+
+from prepare import split, keys, MARKUP
+from evaluate import threshold, report
+
+
+class Protocol(unittest.TestCase):
+    def test_work(self):
+        self.assertEqual(split('42'),split('42'))
+        self.assertEqual(len({split(str(i)) for i in range(1000)}),4)
+
+    def test_duplicates(self):
+        text='One two three four five six seven eight nine ten'
+        self.assertTrue(set(keys(text)) & set(keys('Hello '+text.upper()+'!')))
+
+    def test_tags(self):
+        self.assertEqual(MARKUP.sub('', '[spoiler]a[/spoiler]'), 'a')
+
+    def test_ties(self):
+        y=[0]*20+[1,1]
+        scores=np.array([0]*18+[1,1,1,2])
+        cut=threshold(y,scores)
+        self.assertEqual(cut,2)
+        rows=[dict(review=i,y=v,known=False,warning=False) for i,v in enumerate(y)]
+        m=report(rows,scores,cut)
+        self.assertEqual(m['fpr'],0)
+        self.assertEqual(m['recall'],.5)
+        self.assertEqual(m['missed_reviews'],.5)
+        self.assertGreater(m['auc'],.9)
+        with self.assertRaises(ValueError):
+            report(rows,[float('nan')]*len(y),cut)
