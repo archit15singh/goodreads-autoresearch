@@ -1,0 +1,16 @@
+.private/
+.env*
+.venv/
+__pycache__/
+*.gz
+*.csv
+*.json*
+*.zip
+*.pt
+*.bin
+*.safetensors
+*.parquet
+*.pkl
+*.joblib
+*.npz
+*.ipynb
