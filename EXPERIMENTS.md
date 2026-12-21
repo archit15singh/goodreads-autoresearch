@@ -30,3 +30,7 @@ For 106 marked sentences without available history, recall fell from 31.1% to 9.
 
 - Trial 10, parent full-1-42-w1. Mask the preceding context on a fixed random 25% of training examples only. Test whether recall recovers for isolated sentences while preserving overall AUC.
 - Trial 11, same parent. Increase the positive loss weight from 1 to 8, leaving all context intact. Test whether the rare class receives a better ranking. Refit the cutoff on search for each model.
+
+The target-only pretrained full model scored 0.7857 versus 0.7003 with a random backbone. Rank-8 LoRA scored 0.7434 with 541,441 trainable parameters, 3.149 GiB peak allocation and 209.33 seconds of training. Both controls completed 1,563 steps with zero skipped updates. Neither displaced the one-sentence model.
+
+The remaining trials prioritize the observed context failure over switching model families. The first cycle counts three lexical fits, four encoder comparisons, two matched controls and two adaptive changes. A change after the core context trials must improve AUC by 0.002 while losing at most one point of recall, or reduce memory or latency by 20% within 0.002 AUC and the same recall tolerance. Stop after four consecutive misses. If no model meets the operating targets, the two highest search AUCs advance as exploratory finalists along with the sentence-only pretrained reference. The confirmation seeds are fixed at 42, 17 and 73. No additional hyperparameter tuning follows confirmation.

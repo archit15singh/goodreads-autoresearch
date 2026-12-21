@@ -52,3 +52,7 @@ The importer checks alignment, recomputes the cutoff and AUC, and refuses to rep
 Freeze and record the ordered model IDs before evaluating confirmation. Pass the reference first. The worker locks split digest, model IDs and SHA-256 hashes of checkpoints and development predictions before any holdout inference. Keep the lock and private scores across attempts. On retry only missing runs execute. The test stage accepts exactly two distinct seed-42 models. This is a procedural guard on the current private workspace, not an access-control boundary.
 
 Use `python3 holdout.py confirm /kaggle/working/confirm.zip MODEL_IDS...` on the private worker and `python3 analyze_holdout.py .private/confirm.zip` on the machine with matching development exports. Use the test stage only after confirmation selection. Reported latency measures single-sentence inference including tokenization after ten warmups on the first 100 subsequent examples. Bootstrap draws share work multiplicities across models. Intervals describe uncertainty over sampled books, conditional on the fitted models.
+
+## Replication
+
+Run `python3 shortlist.py /kaggle/working/repeats.zip FIRST SECOND` with the two locked seed-42 search IDs. It also repeats the target-only reference if needed. The script trains seeds 17 and 73 on separate GPUs, reuses completed checkpoints and never accesses confirmation or test labels. Each seed fixes its own cutoff on the search split. Run the private importer on the export before scoring the holdouts.
