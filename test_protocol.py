@@ -30,3 +30,13 @@ class Protocol(unittest.TestCase):
         self.assertGreater(m['auc'],.9)
         with self.assertRaises(ValueError):
             report(rows,[float('nan')]*len(y),cut)
+
+    def test_paired(self):
+        from uncertainty import paired_intervals
+        groups=['a','a','b','b']
+        labels=[0,1,1,0]
+        scores={'tie':[1,1,1,1],'perfect':labels,'reverse':[1,0,0,1]}
+        result=paired_intervals(groups,labels,scores,draws=50)
+        self.assertEqual(result['tie']['ci'],[.5,.5])
+        self.assertEqual(result['perfect']['delta_ci'],[.5,.5])
+        self.assertEqual(result['reverse']['ci'],[0.,0.])
