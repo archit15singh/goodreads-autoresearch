@@ -11,7 +11,6 @@ import time
 import numpy as np
 import torch
 from torch import nn
-from transformers import AutoModel, AutoTokenizer
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -42,6 +41,7 @@ def study(name):
 class Classifier(nn.Module):
     def __init__(self, recipe, variant):
         super().__init__()
+        from transformers import AutoModel
         self.encoder = AutoModel.from_pretrained(MODEL, revision=REV, add_pooling_layer=False)
         self.head = nn.Linear(self.encoder.config.hidden_size, 1)
         self.variant = variant
@@ -106,6 +106,7 @@ def train(track, variant, seed):
         return
     print('START2', name, torch.cuda.get_device_name(), flush=True)
     torch.manual_seed(seed)
+    from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REV)
     assert tok.pad_token_id == 0
     model = Classifier(recipe, variant).cuda()
