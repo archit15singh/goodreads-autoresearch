@@ -1,0 +1,26 @@
+{
+  "train": {
+    "n": 50007,
+    "works": 1892,
+    "positive": 1724,
+    "sha256": "9a09beb7d12c1dcf4a333cdc62c700c79f66fa563bba39770f50e66fb271c65a"
+  },
+  "search": {
+    "n": 40030,
+    "works": 1180,
+    "positive": 1097,
+    "sha256": "9a08d3173c4cf946b5e255b4f442d5ee70c43d71dc101086c22220f50db87a61"
+  },
+  "confirm": {
+    "n": 50005,
+    "works": 1173,
+    "positive": 1966,
+    "sha256": "92f5cb1972c0f955e337b92e41a55cd634ad09402a85e68fb08d38847936b5a9"
+  },
+  "test": {
+    "n": 80028,
+    "works": 1276,
+    "positive": 2547,
+    "sha256": "3c54252cc79f23d90f5f474c75c7fe7f10e365aa56cdfd51c29ab849ba99659f"
+  }
+}
