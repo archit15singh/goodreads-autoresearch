@@ -81,3 +81,17 @@ The GPU package versions are in [requirements-gpu.txt](requirements-gpu.txt). Us
 [Confirmation results and sealed test decision](CONFIRMATION.md) follow from running `python3 confirmation.py` after analyzing the nine-run confirmation export. The two shortlisted IDs in order are full-1-42-w8 and masked-1-42-w1. The confirmation command uses the ordered IDs printed by shortlist.py.
 
 The fictional review contains a plot twist in sentence three. The selected model missed it. The local preview labels the manual cover separately from model flags and shows every score.
+
+## Karpathy autoresearch reference
+
+The [official autoresearch repository](https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117) is pinned as a Git submodule in `autoresearch/`. To populate it in an existing checkout, run this from the Goodreads repository root.
+
+```sh
+git submodule update --init --recursive
+```
+
+For a new checkout, use `git clone --recurse-submodules https://github.com/archit15singh/goodreads-autoresearch.git`. The Goodreads scripts run independently of the submodule.
+
+Upstream, an agent follows [program.md](https://github.com/karpathy/autoresearch/blob/228791fb499afffb54b46200aca536f79142f117/program.md). It establishes a baseline, edits and commits `train.py`, trains for 300 seconds after warmup, then logs validation bits per byte, peak memory and the outcome in `results.tsv`. It keeps improvements and rolls back unsuccessful changes on its experiment branch. Upstream `prepare.py` fixes the data pipeline, evaluation and time budget.
+
+For Goodreads, the analogous decision uses higher search ROC-AUC subject to recall and cost constraints. The [first cycle](EXPERIMENTS.md) used its own training scripts and explicit trial limits. Keep the two projects' data preparation and scoring separate. Any future Goodreads tuning needs a fresh untouched test sample.
