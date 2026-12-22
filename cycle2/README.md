@@ -19,3 +19,14 @@ python cycle2/held.py confirm "$CONTEXT" "$LOSS" "$ADAPTER"
 ```
 
 Only after freezing the decision, substitute test for confirm once with identical arguments. The evaluator checks reloaded scores against all search outputs. It commits the participant list, file digests and thresholds to a local lock before inference. Retry only incomplete evaluations with that lock intact. The 95% bootstrap intervals resample whole works. Each paired difference uses the seed-42 reference.
+
+## Reproduce the aggregate reports
+
+For NF4 install bitsandbytes==0.49.2 alongside the GPU environment. The reference is shared across repositories. A wave contains independent trials trained from the same base weights. After training, run the following commands.
+
+```sh
+python cycle2/ledger.py
+python cycle2/results.py
+```
+
+The ledger checks all 782 loss values for each seed-42 search trial and recalculates thresholds from saved logits. Run the second command after the joint test to write Markdown reports inside .private/cycle2. The author annotations are incomplete, so detecting marked spoilers is a proxy for protecting readers.
