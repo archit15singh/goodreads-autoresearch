@@ -1,5 +1,9 @@
 # Goodreads spoiler detection
 
+**Follow-up study** · [27 MiniLM ablations across three repositories](cycle2/OUTCOMES.md) · [Research protocol](cycle2/program.md)
+
+## First cycle with ModernBERT
+
 **The best confirmed recipe caught 34.44% of marked spoilers at a 4.99% false positive rate.** On 1,545 held-out works it reached 0.7999 ROC-AUC (95% interval 0.7682–0.8251). It missed the goals of 0.95 ROC-AUC and 90% recall. This is an academic research result. It is unreliable as a reader protection tool.
 
 [Ranked search results](RESULTS.md) · [Ablations and cost](ABLATIONS.md) · [Three-seed confirmation](CONFIRMATION.md) · [Sealed test](TEST.md)
